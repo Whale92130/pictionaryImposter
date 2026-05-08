@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pictionary Imposter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #000000, #2f2f2f);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      opacity: 0.85;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 18px;
+      font-size: 1rem;
+      outline: none;
+      background: #111111;
+      color: white;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .word-list-box {
+      min-height: 190px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .primary {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .secondary {
+      background: #3a3a3a;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .danger {
+      background: #555555;
+      color: white;
+    }
+
+    .player-title {
+      font-size: 1.6rem;
+      margin-bottom: 18px;
+    }
+
+    .hidden-card,
+    .revealed-card {
+      min-height: 160px;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 22px;
+      padding: 24px;
+      margin: 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hidden-card p {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    .role-label {
+      font-size: 0.9rem;
+      opacity: 0.75;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .secret-word {
+      font-size: 2.2rem;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .imposter {
+      color: #d9d9d9;
+    }
+
+    .status {
+      margin-top: 14px;
+      opacity: 0.8;
+      font-size: 0.95rem;
+    }
+
+    .small-note {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .secret-word {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="setupScreen" class="screen active">
+      <h1>Pictionary Imposter</h1>
+      <p class="subtitle">Everyone gets the same word except one hidden imposter. Pass the device around and reveal one player at a time.</p>
+
+      <label for="playerCount">Number of players</label>
+      <input id="playerCount" type="number" min="3" max="20" value="5" />
+
+      <label for="categorySelect">Word category</label>
+      <select id="categorySelect">
+        <option value="mixed">Mixed</option>
+        <option value="easy">Easy</option>
+        <option value="animals">Animals</option>
+        <option value="objects">Objects</option>
+        <option value="places">Places</option>
+        <option value="hard">Hard</option>
+        <option value="custom">Custom</option>
+      </select>
+
+      <button class="secondary" id="generateWordsButton">Generate Word List</button>
+
+      <label for="wordListBox">Word list</label>
+      <textarea class="word-list-box" id="wordListBox" placeholder="Type words separated by commas or new lines"></textarea>
+
+      <button class="primary" id="startButton">Start Game</button>
+      <p class="small-note">You can edit this box directly. Delete generated words or add your own words before starting.</p>
+    </section>
+
+    <section id="revealScreen" class="screen">
+      <h1>Pass the Device</h1>
+      <p class="player-title" id="playerTitle">Player 1</p>
+
+      <div id="card" class="hidden-card">
+        <p>Only this player should look at the screen.</p>
+      </div>
+
+      <button class="primary" id="revealButton">Reveal</button>
+      <button class="secondary" id="confirmButton" style="display: none;">Confirm & Hide</button>
+
+      <p class="status" id="statusText"></p>
+    </section>
+
+    <section id="endScreen" class="screen">
+      <h1>All Players Ready</h1>
+      <p class="subtitle">Everyone has seen their secret card. Start drawing and try to find the imposter.</p>
+      <button class="primary" id="newGameButton">New Game</button>
+      <button class="danger" id="showAnswerButton">Show Answer</button>
+      <div id="answerBox" class="revealed-card" style="display: none;"></div>
+    </section>
+  </main>
+
+  <script>
+    const wordBanks = {
+      easy: [
+        "apple", "house", "dog", "cat", "tree", "car", "sun", "moon", "pizza", "book",
+        "chair", "shoe", "flower", "fish", "ball", "hat", "cup", "phone", "clock", "star",
+        "bed", "door", "bird", "cookie", "boat", "rain", "snow", "cake", "banana", "key"
+      ],
+      animals: [
+        "elephant", "giraffe", "penguin", "shark", "turtle", "lion", "monkey", "zebra", "snake", "owl",
+        "frog", "dolphin", "whale", "kangaroo", "octopus", "rabbit", "bear", "eagle", "horse", "duck",
+        "mouse", "wolf", "fox", "cow", "pig", "goat", "camel", "panda", "seal", "crab"
+      ],
+      objects: [
+        "umbrella", "backpack", "camera", "toothbrush", "bicycle", "lamp", "pencil", "keyboard", "remote", "bottle",
+        "sunglasses", "scissors", "guitar", "ladder", "mirror", "wallet", "pillow", "skateboard", "microwave", "helmet",
+        "blanket", "fork", "spoon", "soap", "trophy", "watch", "paintbrush", "eraser", "basket", "flashlight"
+      ],
+      places: [
+        "beach", "school", "airport", "library", "castle", "zoo", "mountain", "restaurant", "hospital", "farm",
+        "museum", "stadium", "park", "desert", "island", "cave", "train station", "movie theater", "space station", "waterfall",
+        "hotel", "circus", "mall", "forest", "campground", "aquarium", "bridge", "playground", "bank", "bakery"
+      ],
+      hard: [
+        "democracy", "gravity", "internet", "electricity", "photosynthesis", "time machine", "treasure map", "haunted mansion", "roller coaster", "volcano",
+        "invisible man", "robot uprising", "solar eclipse", "brainstorm", "detective", "submarine", "lab experiment", "magic trick", "traffic jam", "dream",
+        "parallel universe", "microscope", "tornado", "satellite", "fire drill", "escape room", "gold rush", "fossil", "password", "echo"
+      ]
+    };
+
+    const setupScreen = document.getElementById("setupScreen");
+    const revealScreen = document.getElementById("revealScreen");
+    const endScreen = document.getElementById("endScreen");
+
+    const playerCountInput = document.getElementById("playerCount");
+    const categorySelect = document.getElementById("categorySelect");
+    const generateWordsButton = document.getElementById("generateWordsButton");
+    const wordListBox = document.getElementById("wordListBox");
+    const startButton = document.getElementById("startButton");
+
+    const playerTitle = document.getElementById("playerTitle");
+    const card = document.getElementById("card");
+    const revealButton = document.getElementById("revealButton");
+    const confirmButton = document.getElementById("confirmButton");
+    const statusText = document.getElementById("statusText");
+
+    const newGameButton = document.getElementById("newGameButton");
+    const showAnswerButton = document.getElementById("showAnswerButton");
+    const answerBox = document.getElementById("answerBox");
+
+    let generatedWords = [];
+    let chosenWord = "";
+    let playerCount = 5;
+    let currentPlayer = 1;
+    let imposterPlayer = 1;
+    let revealed = false;
+
+    function getWordsForCategory(category) {
+      if (category === "mixed") {
+        return wordBanks.easy.concat(wordBanks.animals, wordBanks.objects, wordBanks.places, wordBanks.hard);
+      }
+
+      if (category === "custom") {
+        return [];
+      }
+
+      return wordBanks[category] || [];
+    }
+
+    function shuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function getWordsFromEditableBox() {
+      const newline = String.fromCharCode(10);
+      return wordListBox.value
+        .replaceAll(',', newline)
+        .split(newline)
+        .map(function(word) {
+          return word.trim();
+        })
+        .filter(function(word) {
+          return word.length > 0;
+        });
+    }
+
+    function generateWordList() {
+      const category = categorySelect.value;
+
+      if (category === 'custom') {
+        wordListBox.value = '';
+        generatedWords = [];
+        return;
+      }
+
+      const newline = String.fromCharCode(10);
+      const words = getWordsForCategory(category);
+      generatedWords = shuffle(words).slice(0, 25);
+      wordListBox.value = generatedWords.join(newline);
+    }
+
+    function showScreen(screen) {
+      setupScreen.classList.remove("active");
+      revealScreen.classList.remove("active");
+      endScreen.classList.remove("active");
+      screen.classList.add("active");
+    }
+
+    function resetRevealCard() {
+      revealed = false;
+      playerTitle.textContent = "Player " + currentPlayer;
+      card.className = "hidden-card";
+      card.innerHTML = "<p>Only this player should look at the screen.</p>";
+      revealButton.style.display = "block";
+      confirmButton.style.display = "none";
+
+      const revealsLeft = playerCount - currentPlayer + 1;
+      statusText.textContent = revealsLeft + " player reveal" + (revealsLeft === 1 ? "" : "s") + " left";
+    }
+
+    function startGame() {
+      playerCount = Number(playerCountInput.value);
+
+      if (!Number.isInteger(playerCount) || playerCount < 3 || playerCount > 20) {
+        alert("Please choose between 3 and 20 players.");
+        return;
+      }
+
+      generatedWords = getWordsFromEditableBox();
+
+      if (generatedWords.length === 0) {
+        alert("Please add at least one word to the word list.");
+        return;
+      }
+
+      chosenWord = generatedWords[Math.floor(Math.random() * generatedWords.length)];
+      imposterPlayer = Math.floor(Math.random() * playerCount) + 1;
+      currentPlayer = 1;
+      answerBox.style.display = "none";
+      answerBox.innerHTML = "";
+
+      showScreen(revealScreen);
+      resetRevealCard();
+    }
+
+    function revealCard() {
+      if (revealed) return;
+
+      revealed = true;
+      card.className = "revealed-card";
+
+      if (currentPlayer === imposterPlayer) {
+        card.innerHTML = "<div class='role-label'>Your role</div><div class='secret-word imposter'>IMPOSTER</div>";
+      } else {
+        card.innerHTML = "<div class='role-label'>Your word</div><div class='secret-word'>" + chosenWord + "</div>";
+      }
+
+      revealButton.style.display = "none";
+      confirmButton.style.display = "block";
+      statusText.textContent = "Press confirm before passing to the next player.";
+    }
+
+    function confirmAndHide() {
+      currentPlayer++;
+
+      if (currentPlayer > playerCount) {
+        showScreen(endScreen);
+        return;
+      }
+
+      resetRevealCard();
+    }
+
+    function showAnswer() {
+      answerBox.style.display = "flex";
+      answerBox.innerHTML = "<div class='role-label'>Game answer</div><div class='secret-word'>Word: " + chosenWord + "</div><p class='status'>Imposter: Player " + imposterPlayer + "</p>";
+    }
+
+    generateWordsButton.addEventListener("click", generateWordList);
+    startButton.addEventListener("click", startGame);
+    revealButton.addEventListener("click", revealCard);
+    confirmButton.addEventListener("click", confirmAndHide);
+    newGameButton.addEventListener("click", function() {
+      showScreen(setupScreen);
+      generateWordList();
+    });
+    showAnswerButton.addEventListener("click", showAnswer);
+
+    generateWordList();
+  </script>
+</body>
+</html>
