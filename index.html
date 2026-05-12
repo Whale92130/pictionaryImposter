@@ -243,29 +243,44 @@
   <script>
     const wordBanks = {
       easy: [
-        "apple", "house", "dog", "cat", "tree", "car", "sun", "moon", "pizza", "book",
-        "chair", "shoe", "flower", "fish", "ball", "hat", "cup", "phone", "clock", "star",
-        "bed", "door", "bird", "cookie", "boat", "rain", "snow", "cake", "banana", "key"
+        { word: "apple", hint: "food" }, { word: "house", hint: "building" }, { word: "dog", hint: "animal" }, { word: "cat", hint: "animal" }, { word: "tree", hint: "nature" },
+        { word: "car", hint: "vehicle" }, { word: "sun", hint: "sky" }, { word: "moon", hint: "sky" }, { word: "pizza", hint: "food" }, { word: "book", hint: "reading" },
+        { word: "chair", hint: "furniture" }, { word: "shoe", hint: "clothing" }, { word: "flower", hint: "plant" }, { word: "fish", hint: "animal" }, { word: "ball", hint: "toy" },
+        { word: "hat", hint: "clothing" }, { word: "cup", hint: "kitchen" }, { word: "phone", hint: "technology" }, { word: "clock", hint: "time" }, { word: "star", hint: "sky" },
+        { word: "bed", hint: "furniture" }, { word: "door", hint: "house" }, { word: "bird", hint: "animal" }, { word: "cookie", hint: "food" }, { word: "boat", hint: "vehicle" },
+        { word: "rain", hint: "weather" }, { word: "snow", hint: "weather" }, { word: "cake", hint: "food" }, { word: "banana", hint: "food" }, { word: "key", hint: "object" }
       ],
       animals: [
-        "elephant", "giraffe", "penguin", "shark", "turtle", "lion", "monkey", "zebra", "snake", "owl",
-        "frog", "dolphin", "whale", "kangaroo", "octopus", "rabbit", "bear", "eagle", "horse", "duck",
-        "mouse", "wolf", "fox", "cow", "pig", "goat", "camel", "panda", "seal", "crab"
+        { word: "elephant", hint: "animal" }, { word: "giraffe", hint: "animal" }, { word: "penguin", hint: "animal" }, { word: "shark", hint: "sea animal" }, { word: "turtle", hint: "animal" },
+        { word: "lion", hint: "animal" }, { word: "monkey", hint: "animal" }, { word: "zebra", hint: "animal" }, { word: "snake", hint: "animal" }, { word: "owl", hint: "bird" },
+        { word: "frog", hint: "animal" }, { word: "dolphin", hint: "sea animal" }, { word: "whale", hint: "sea animal" }, { word: "kangaroo", hint: "animal" }, { word: "octopus", hint: "sea animal" },
+        { word: "rabbit", hint: "animal" }, { word: "bear", hint: "animal" }, { word: "eagle", hint: "bird" }, { word: "horse", hint: "animal" }, { word: "duck", hint: "bird" },
+        { word: "mouse", hint: "animal" }, { word: "wolf", hint: "animal" }, { word: "fox", hint: "animal" }, { word: "cow", hint: "farm animal" }, { word: "pig", hint: "farm animal" },
+        { word: "goat", hint: "farm animal" }, { word: "camel", hint: "animal" }, { word: "panda", hint: "animal" }, { word: "seal", hint: "sea animal" }, { word: "crab", hint: "sea animal" }
       ],
       objects: [
-        "umbrella", "backpack", "camera", "toothbrush", "bicycle", "lamp", "pencil", "keyboard", "remote", "bottle",
-        "sunglasses", "scissors", "guitar", "ladder", "mirror", "wallet", "pillow", "skateboard", "microwave", "helmet",
-        "blanket", "fork", "spoon", "soap", "trophy", "watch", "paintbrush", "eraser", "basket", "flashlight"
+        { word: "umbrella", hint: "weather item" }, { word: "backpack", hint: "bag" }, { word: "camera", hint: "technology" }, { word: "toothbrush", hint: "bathroom" }, { word: "bicycle", hint: "vehicle" },
+        { word: "lamp", hint: "furniture" }, { word: "pencil", hint: "school item" }, { word: "keyboard", hint: "technology" }, { word: "remote", hint: "technology" }, { word: "bottle", hint: "container" },
+        { word: "sunglasses", hint: "clothing" }, { word: "scissors", hint: "tool" }, { word: "guitar", hint: "music" }, { word: "ladder", hint: "tool" }, { word: "mirror", hint: "house item" },
+        { word: "wallet", hint: "personal item" }, { word: "pillow", hint: "bedroom" }, { word: "skateboard", hint: "sports item" }, { word: "microwave", hint: "kitchen" }, { word: "helmet", hint: "safety item" },
+        { word: "blanket", hint: "bedroom" }, { word: "fork", hint: "kitchen" }, { word: "spoon", hint: "kitchen" }, { word: "soap", hint: "bathroom" }, { word: "trophy", hint: "award" },
+        { word: "watch", hint: "time" }, { word: "paintbrush", hint: "art" }, { word: "eraser", hint: "school item" }, { word: "basket", hint: "container" }, { word: "flashlight", hint: "light" }
       ],
       places: [
-        "beach", "school", "airport", "library", "castle", "zoo", "mountain", "restaurant", "hospital", "farm",
-        "museum", "stadium", "park", "desert", "island", "cave", "train station", "movie theater", "space station", "waterfall",
-        "hotel", "circus", "mall", "forest", "campground", "aquarium", "bridge", "playground", "bank", "bakery"
+        { word: "beach", hint: "outdoor place" }, { word: "school", hint: "building" }, { word: "airport", hint: "travel place" }, { word: "library", hint: "quiet place" }, { word: "castle", hint: "building" },
+        { word: "zoo", hint: "animal place" }, { word: "mountain", hint: "nature" }, { word: "restaurant", hint: "food place" }, { word: "hospital", hint: "building" }, { word: "farm", hint: "outdoor place" },
+        { word: "museum", hint: "public place" }, { word: "stadium", hint: "sports place" }, { word: "park", hint: "outdoor place" }, { word: "desert", hint: "nature" }, { word: "island", hint: "landform" },
+        { word: "cave", hint: "nature" }, { word: "train station", hint: "travel place" }, { word: "movie theater", hint: "entertainment place" }, { word: "space station", hint: "space place" }, { word: "waterfall", hint: "nature" },
+        { word: "hotel", hint: "travel place" }, { word: "circus", hint: "entertainment place" }, { word: "mall", hint: "shopping place" }, { word: "forest", hint: "nature" }, { word: "campground", hint: "outdoor place" },
+        { word: "aquarium", hint: "animal place" }, { word: "bridge", hint: "structure" }, { word: "playground", hint: "outdoor place" }, { word: "bank", hint: "building" }, { word: "bakery", hint: "food place" }
       ],
       hard: [
-        "democracy", "gravity", "internet", "electricity", "photosynthesis", "time machine", "treasure map", "haunted mansion", "roller coaster", "volcano",
-        "invisible man", "robot uprising", "solar eclipse", "brainstorm", "detective", "submarine", "lab experiment", "magic trick", "traffic jam", "dream",
-        "parallel universe", "microscope", "tornado", "satellite", "fire drill", "escape room", "gold rush", "fossil", "password", "echo"
+        { word: "democracy", hint: "government" }, { word: "gravity", hint: "science" }, { word: "internet", hint: "technology" }, { word: "electricity", hint: "energy" }, { word: "photosynthesis", hint: "science" },
+        { word: "time machine", hint: "science fiction" }, { word: "treasure map", hint: "adventure" }, { word: "haunted mansion", hint: "spooky place" }, { word: "roller coaster", hint: "amusement ride" }, { word: "volcano", hint: "nature" },
+        { word: "invisible man", hint: "character" }, { word: "robot uprising", hint: "science fiction" }, { word: "solar eclipse", hint: "space" }, { word: "brainstorm", hint: "thinking" }, { word: "detective", hint: "job" },
+        { word: "submarine", hint: "vehicle" }, { word: "lab experiment", hint: "science" }, { word: "magic trick", hint: "performance" }, { word: "traffic jam", hint: "road" }, { word: "dream", hint: "sleep" },
+        { word: "parallel universe", hint: "science fiction" }, { word: "microscope", hint: "science tool" }, { word: "tornado", hint: "weather" }, { word: "satellite", hint: "space" }, { word: "fire drill", hint: "school" },
+        { word: "escape room", hint: "game" }, { word: "gold rush", hint: "history" }, { word: "fossil", hint: "history" }, { word: "password", hint: "technology" }, { word: "echo", hint: "sound" }
       ]
     };
 
@@ -291,6 +306,7 @@
 
     let generatedWords = [];
     let chosenWord = "";
+    let chosenHint = "";
     let playerCount = 5;
     let currentPlayer = 1;
     let imposterPlayer = 1;
@@ -344,7 +360,9 @@
       const newline = String.fromCharCode(10);
       const words = getWordsForCategory(category);
       generatedWords = shuffle(words).slice(0, 25);
-      wordListBox.value = generatedWords.join(newline);
+      wordListBox.value = generatedWords.map(function(item) {
+        return item.word;
+      }).join(newline);
     }
 
     function showScreen(screen) {
@@ -374,14 +392,22 @@
         return;
       }
 
-      generatedWords = getWordsFromEditableBox();
+      const editableWords = getWordsFromEditableBox();
 
-      if (generatedWords.length === 0) {
+      if (editableWords.length === 0) {
         alert("Please add at least one word to the word list.");
         return;
       }
 
-      chosenWord = generatedWords[Math.floor(Math.random() * generatedWords.length)];
+      const chosenIndex = Math.floor(Math.random() * editableWords.length);
+      chosenWord = editableWords[chosenIndex];
+
+      const allCategoryItems = getWordsForCategory(categorySelect.value);
+      const matchedGeneratedItem = allCategoryItems.find(function(item) {
+        return item.word.toLowerCase() === chosenWord.toLowerCase();
+      });
+
+      chosenHint = matchedGeneratedItem ? matchedGeneratedItem.hint : "custom word";
       imposterPlayer = Math.floor(Math.random() * playerCount) + 1;
       currentPlayer = 1;
       answerBox.style.display = "none";
@@ -398,7 +424,7 @@
       card.className = "revealed-card";
 
       if (currentPlayer === imposterPlayer) {
-        card.innerHTML = "<div class='role-label'>Your role</div><div class='secret-word imposter'>IMPOSTER</div>";
+        card.innerHTML = "<div class='role-label'>Your role</div><div class='secret-word imposter'>IMPOSTER</div><p class='status'>Hint: " + chosenHint + "</p>";
       } else {
         card.innerHTML = "<div class='role-label'>Your word</div><div class='secret-word'>" + chosenWord + "</div>";
       }
